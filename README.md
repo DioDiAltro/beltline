@@ -18,12 +18,18 @@ you can use them on their own.
       walls: guard-bash · guard-files · done-gate     meters: cost · capo · context
 ```
 
+**New here?** The [guide](GUIDE.md) walks through a whole job step by step: what you say, what Claude asks, what you
+approve, what you see while it works and what you get at the end.
+
 ## Install
 
 ```
 /plugin marketplace add DioDiAltro/beltline
 /plugin install beltline@beltline
 ```
+
+On Claude Code on the web, plugins installed on your computer do not reach cloud sessions: add Beltline to your
+claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), then start a new session.
 
 Needs **Node.js 18+ on the PATH**: the hooks are Node scripts. The native installer of Claude Code does not install
 Node, and a hook that cannot start does not block anything, so without Node the walls and the meters are silently off

@@ -19,12 +19,19 @@ un hook, e si può usare anche da sola.
       muri: guard-bash · guard-files · done-gate     contatori: costi · capo · contesto
 ```
 
+**Sei nuovo?** La [guida](GUIDE.it.md) racconta un lavoro intero passo per passo: cosa scrivi tu, cosa chiede Claude,
+cosa approvi, cosa vedi mentre lavora e cosa ricevi alla fine.
+
 ## Installazione
 
 ```
 /plugin marketplace add DioDiAltro/beltline
 /plugin install beltline@beltline
 ```
+
+Su Claude Code sul web i plugin installati sul tuo computer non arrivano nelle sessioni nel cloud: aggiungi Beltline al
+tuo account di claude.ai da [claude.ai/customize/plugins](https://claude.ai/customize/plugins), poi apri una sessione
+nuova.
 
 Serve **Node.js 18 o più nel PATH**: gli hook sono script Node. L'installazione nativa di Claude Code non installa Node,
 e un hook che non parte non blocca niente, quindi senza Node muri e contatori sono spenti senza avvisi (il capo
