@@ -1,22 +1,25 @@
 {
   "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/eventi.js\"" }] }
+    ],
+    "PreToolUse": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/eventi.js\"" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/eventi.js\"" }] }
+    ],
     "MessageDisplay": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/nascondi.js\""
-          }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/nascondi.js\"", "timeout": 30 }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/fine-turno.js\""
-          }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/prova/fine-turno.js\"", "timeout": 15 }
         ]
       }
     ]

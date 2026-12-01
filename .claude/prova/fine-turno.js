@@ -1,43 +1,35 @@
 #!/usr/bin/env node
 'use strict';
-// Prova del silenzio (ramo temporaneo di Beltline). Hook Stop: alla fine di ogni turno una riga per l'utente con
-// quanti messaggi sono stati nascosti e quanti lavori sono ancora in sottofondo. Se l'ultimo messaggio non iniziava
-// con «»» (quindi è rimasto nascosto), lo mostra in quella riga. Non blocca mai.
+// Prova del silenzio 2: alla fine di ogni turno segna l'evento (con i lavori in sottofondo), aspetta al massimo 4
+// secondi le decisioni ancora aperte e scrive per l'utente una riga con cosa è stato nascosto o mostrato, perché e
+// dopo quanto. Non blocca mai.
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
+const c = require('./comune');
 
 try {
-  const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
-  const file = path.join(os.tmpdir(), `prova-silenzio-${input.session_id || 'sessione'}.json`);
-  let stato = {};
-  try {
-    stato = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch {
-    stato = {};
-  }
-
+  const input = c.leggiInput();
+  const s = input.session_id;
   const lavori = Array.isArray(input.background_tasks)
     ? input.background_tasks.filter((t) => t && t.status === 'running').length
-    : 'campo assente';
-  const ultimo = String(input.last_assistant_message || '').replace(/^\s+/, '');
-  let riga = `Prova silenzio · nascosti ${stato.nascosti || 0} · mostrati ${stato.mostrati || 0} · in sottofondo ${lavori}`;
-  if (ultimo && !ultimo.startsWith('»')) {
-    riga += ` · l'ultimo messaggio era nascosto: «${ultimo.slice(0, 300)}${ultimo.length > 300 ? '…' : ''}»`;
-  }
+    : null;
+  c.aggiungiEvento(s, { tipo: 'stop', bg: lavori || 0 });
 
-  fs.appendFileSync(
-    path.join(os.tmpdir(), 'prova-silenzio.jsonl'),
-    JSON.stringify({
-      ora: new Date().toISOString(),
-      evento: 'Stop',
-      chiavi: Object.keys(input),
-      stop_hook_active: input.stop_hook_active,
-      background_tasks: input.background_tasks,
-    }) + '\n'
-  );
-  fs.writeFileSync(file, JSON.stringify({ messaggi: stato.messaggi || {} })); // i conti ripartono a ogni turno
+  const limite = Date.now() + 4000;
+  const aperte = () =>
+    Object.values(c.leggiJson(s, 'in-attesa.json', {})).filter((t) => Date.now() - t < 20000).length;
+  while (aperte() && Date.now() < limite) c.dorme(100);
+
+  const fatte = c.leggiJson(s, 'decisioni.json', {});
+  const riportate = c.leggiJson(s, 'riportate.json', {});
+  const parti = [];
+  for (const [id, m] of Object.entries(fatte)) {
+    if (riportate[id]) continue;
+    riportate[id] = true;
+    parti.push(`«${m.inizio}…» ${m.scelta} (${m.motivo}, ${m.attesa} ms, cronologia: ${m.cronologia})`);
+  }
+  c.scriviJson(s, 'riportate.json', riportate);
+  if (aperte()) parti.push(`${aperte()} ancora in attesa`);
+  const riga = `Prova 2 · ${parti.join(' · ') || 'nessun messaggio'} · in sottofondo ${lavori === null ? 'campo assente' : lavori}`;
   process.stdout.write(JSON.stringify({ systemMessage: riga }));
 } catch {
   // la prova non deve mai rompere la sessione
